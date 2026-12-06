@@ -83,3 +83,6 @@ el('moreServices').addEventListener('click',()=>{const n=services.filter(s=>(ser
 el('projectSearch').addEventListener('input',()=>{limitProjects=6;renderProjects()});
 el('moreProjects').addEventListener('click',()=>{const n=projects.filter(p=>(projectFilter==='all'||p[1]===projectFilter)&&matches(p,'projectSearch')).length;limitProjects=limitProjects>=n?6:n;renderProjects()});
 el('year').textContent=String(new Date().getFullYear());render();
+
+/* Keep original hero until the locally hosted background is available. */
+(()=>{const hero=document.getElementById('home');if(!hero)return;const photo=new Image();photo.onload=()=>{hero.classList.add('hero-photo')};photo.src='assets/easy-hero.webp';})();
