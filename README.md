@@ -26,3 +26,7 @@ Les projets sans URL confirmée sont présentés comme références, concepts ou
 ## Domaine
 
 Le raccordement du domaine personnalisé se fait après publication et vérification de sa disponibilité dans le compte du registrar. Conserver les enregistrements de messagerie (MX, SPF, DKIM et DMARC) existants.
+
+
+## Développement premium
+Branche de travail uniquement. Ne pas fusionner ni déployer avant validation. Les logos et supports proviennent de la maquette historique. Les visuels de portfolio sont des représentations typographiques, pas des captures d’écran.
