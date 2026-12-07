@@ -68,7 +68,7 @@ const generate=function generate(solutions,app,home){
  "easy-bank":["Ce nom désigne uniquement un concept en préparation. Aucun compte bancaire, dépôt, crédit ou service financier n’est proposé.","This name refers only to a concept in development. No bank account, deposit, loan or financial service is offered."]
  };
  function list(ps,l){return `<ul class="seo-links">${ps.map(p=>`<li>${link(p,l)}${p.launch?`<small>${esc(T(l,"Dès ","From ")+money(p.launch,l))}</small>`:""}</li>`).join("")}</ul>`}
- const contact=(p,l)=>{const n=p.id==="dubai"?"971544975263":"243818403779";const msg=T(l,"Bonjour Easy Services Global, je souhaite un devis pour : ","Hello Easy Services Global, I would like a quote for: ")+p.title[l]+(p.launch?T(l," (prix de départ : "," (starting price: ")+money(p.launch,l)+").":"");return `<a class="btn" href="https://wa.me/${n}?text=${encodeURIComponent(msg)}">${T(l,"Demander un devis sur WhatsApp","Request a quote on WhatsApp")}</a>`};
+ const contact=(p,l)=>{const q=new URLSearchParams({lang:l});if(p.kind==="solution")q.set("solution",p.id);if(p.kind==="brand")q.set("service",p.title[l]);if(p.kind==="city")q.set("destination",p.id==="dubai"?"971544975263":"243818403779");return `<a class="btn" href="/?${esc(q.toString())}#quote">${T(l,"Demander un devis","Request a quote")}</a>`};
  function content(p,l){
  if(p.kind==="hub")return Object.keys(group).map(g=>`<section><h2>${group[g][l]}</h2>${list(pages.filter(x=>x.group===g),l)}</section>`).join("")+`<section><h2>${T(l,"Nos marques","Our brands")}</h2>${list(pages.filter(x=>x.kind==="brand"),l)}</section><section><h2>${T(l,"Zones et fondateur","Locations and founder")}</h2>${list(pages.filter(x=>["city","founder"].includes(x.kind)),l)}</section>`;
  if(p.kind==="solution"){
