@@ -1,5 +1,6 @@
 [build]
-  publish = "."
+  command = "node scripts/build-seo.cjs"
+  publish = "dist"
 
 [[headers]]
   for = "/*"
