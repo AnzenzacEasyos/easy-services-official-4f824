@@ -76,3 +76,12 @@
 .solution-price-note{font-size:11px!important;line-height:1.5;margin:11px 0 0!important;color:#52647b}
 @media(max-width:700px){.solution-item summary{grid-template-columns:22px minmax(0,1fr) auto 16px;gap:6px;padding:12px 9px}.solution-summary-price strong{font-size:13px}.solution-summary-price small{font-size:9px}.solution-body{padding:0 12px 14px}.solution-pricing{padding:11px}.solution-installment{padding:7px 5px}.solution-installment span{font-size:10px}.solution-installment strong{font-size:12px}}
 @media(max-width:360px){.solution-item summary{grid-template-columns:19px minmax(0,1fr) 17px}.solution-summary-price{grid-column:2;grid-row:2;text-align:left}.solution-expand{grid-column:3;grid-row:1/span 2}.solution-price-pair{gap:6px}}
+
+
+/* Read-only catalog selection in quote form. */
+.locked-quote-selection[hidden]{display:none!important}
+.locked-quote-selection{background:#f4f7fb;border:1px solid #d4dfe9;border-left:3px solid #b18a43;border-radius:9px;padding:13px;margin:0 0 10px;display:grid;gap:6px;color:#152b43;overflow-wrap:anywhere}
+.locked-quote-title{font-size:13px;color:#73531c}
+.locked-quote-line{font-size:12px;line-height:1.5;margin:0}
+.locked-quote-change{font-size:12px;color:#244b72;text-decoration:underline;text-underline-offset:3px;margin-top:4px}
+.form select:disabled{opacity:1;background:#f1f4f8;color:#334b64;cursor:default}
