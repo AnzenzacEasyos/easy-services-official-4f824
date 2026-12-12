@@ -30,3 +30,14 @@ Le raccordement du domaine personnalisé se fait après publication et vérifica
 
 ## Développement premium
 Branche de travail uniquement. Ne pas fusionner ni déployer avant validation. Les logos et supports proviennent de la maquette historique. Les visuels de portfolio sont des représentations typographiques, pas des captures d’écran.
+## Catalogue Easy Travel Agency
+
+La page statique `/travel/` reprend les 12 destinations du catalogue d’origine. Aucun
+service de stockage, compte utilisateur ou paiement n’y est intégré. Le formulaire
+prépare un message WhatsApp que le visiteur vérifie avant de l’envoyer.
+
+Le build habituel (`node scripts/build-seo.cjs`) copie la page déjà générée. Pour
+mettre à jour ses textes ou son comportement, modifier
+`scripts/easy-travel/catalogue.tsx`, puis exécuter
+`npm ci --prefix scripts/easy-travel` et `npm run build --prefix scripts/easy-travel`.
+Inclure les fichiers régénérés dans le même commit. Les checklists sont indicatives.

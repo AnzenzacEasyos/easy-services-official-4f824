@@ -104,6 +104,6 @@ const read=p=>fs.readFileSync(p,'utf8');
 const files=generate(read('solutions.js'),read('app.js'),read('index.html'));
 const out='dist';
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
-for(const name of ['assets','styles.css','solutions.js','app.js','_headers','_redirects']){if(fs.existsSync(name))fs.cpSync(name,path.join(out,name),{recursive:true});}
+for(const name of ['assets','travel','styles.css','solutions.js','app.js','_headers','_redirects']){if(fs.existsSync(name))fs.cpSync(name,path.join(out,name),{recursive:true});}
 for(const [name,content] of Object.entries(files)){const target=path.join(out,name);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,content);}
 console.log('SEO build: '+Object.keys(files).filter(p=>p.endsWith('index.html')).length+' HTML pages generated.');
