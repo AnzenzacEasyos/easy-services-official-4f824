@@ -7,8 +7,8 @@ Site vitrine bilingue FR/EN et portfolio de l'entreprise. HTML, CSS et JavaScrip
 [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/AnzenzacEasyos/easy-services-official)
 
 - Branche de production : `main`
-- Répertoire de publication : `.`
-- Commande de build : aucune
+- Répertoire de publication : `dist`
+- Commande de build : `node scripts/build-seo.cjs`
 - Configuration : `netlify.toml`
 - Aucune variable d'environnement nécessaire.
 
