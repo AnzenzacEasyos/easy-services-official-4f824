@@ -1,0 +1,23 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const elements=new Map(),listeners=new Map();
+function elem(id){if(!elements.has(id))elements.set(id,{id,innerHTML:'',value:'',textContent:'',hidden:false,open:false,dataset:{},setAttribute(){},classList:{toggle(){}},addEventListener(ev,fn){listeners.set(id+':'+ev,fn)},querySelectorAll(){return []},showModal(){this.open=true},close(){this.open=false}});return elements.get(id)}
+const context={document:{documentElement:{dataset:{},lang:'fr'},getElementById:elem,querySelectorAll(){return []}},location:{search:''},localStorage:{getItem(){return null},setItem(){}},URLSearchParams,console,encodeURIComponent};
+vm.createContext(context);vm.runInContext(fs.readFileSync('boutique/store.js','utf8'),context);
+const check=code=>vm.runInContext(code,context);
+assert.equal(check('matching(products,"all","").length'),6);
+assert.equal(check('matching(products,"windows","").length'),3);
+assert.equal(check('matching(products,"android","").length'),3);
+assert.equal(check('matching(products,"pending","").length'),2);
+assert.equal(check('matching(products,"all","eglise").length'),2);
+assert.equal(check('matching(products,"all","Nonexistent").length'),0);
+assert.match(check('requestUrl(products[0],"Android","Individuelle")'),/^https:\/\/wa.me\/243818403779\?text=/);
+assert.match(decodeURIComponent(check('requestUrl(products[0],"Android","Individuelle")')),/Easy Cam Studio \(Android, formule Individuelle\)/);
+check('details(products[4])');assert.match(elem('productContent').innerHTML,/Projet en développement/);assert.doesNotMatch(elem('productContent').innerHTML,/id="request"/);
+check('details(products[0])');assert.match(elem('productContent').innerHTML,/id="platform"/);
+check('lang="en";setLang()');assert.equal(elem('catalogue-title').textContent,'All our solutions');
+check('choose("android")');assert.equal(elem('counter').textContent,'3 products');
+assert.match(fs.readFileSync('dist/sitemap.xml','utf8'), /https:\/\/easybusinessos\.com\/boutique\//);
+assert.match(fs.readFileSync('dist/index.html','utf8'),/href="\/boutique\/"/);
+assert.ok(fs.existsSync('dist/boutique/store.js'));
+console.log('13 store logic and integration checks passed.');
