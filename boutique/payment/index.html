@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Easy Store | Paiement en mode test</title><link rel="icon" href="/assets/logo-mark.webp"><link rel="stylesheet" href="../store.css"><link rel="stylesheet" href="payment.css"><script defer src="payment.js"></script></head>
+<body><header class="payment-head"><a class="brand" href="../"><img src="/assets/logo-mark.webp" width="44" height="44" alt=""><span><b>Easy Store</b><small>Easy Services Global</small></span></a><button id="language" type="button">EN</button></header>
+<main class="payment-shell"><a class="back" href="../" data-i="back">Retour au catalogue</a>
+<div class="payment-banner"><span class="test-badge" data-i="badge">ENVIRONNEMENT DE TEST</span><h1 data-i="title">Paiement sécurisé</h1><p data-i="intro">Aperçu du futur paiement par Airtel Money et carte bancaire via CinetPay. Aucun argent réel n’est encaissé.</p></div>
+<div class="payment-grid"><section class="payment-card" aria-labelledby="methods"><h2 id="methods" data-i="methods">Moyen de paiement</h2>
+<fieldset><legend data-i="choose">Choisir pour la démonstration</legend>
+<label class="method"><input type="radio" name="method" value="airtel" checked><span class="method-icon airtel">A</span><span><strong>Airtel Money</strong><small data-i="rdc">Mobile Money · RDC</small></span></label>
+<label class="method"><input type="radio" name="method" value="card"><span class="method-icon card">V / M</span><span><strong>Visa / Mastercard</strong><small data-i="cards">Cartes internationales</small></span></label></fieldset>
+<label for="scenario" data-i="scenario">Scénario de simulation locale</label><select id="scenario"><option value="success" data-i="success">Accepté</option><option value="pending" data-i="pending">En attente</option><option value="failed" data-i="failed">Refusé</option></select>
+<button type="button" class="pay-primary" id="simulate" data-i="simulate">Simuler le paiement</button>
+<p class="payment-note" data-i="noDetails">Aucune donnée bancaire, aucun numéro de téléphone et aucun code OTP ne sont demandés.</p>
+<div role="status" id="simulation-result" class="result" hidden></div></section>
+<section class="payment-card"><h2 data-i="summary">Récapitulatif de démonstration</h2><p class="payment-note" data-i="notOrder">Ce montant est fictif ; aucune licence n’est commandée.</p>
+<div class="total"><span data-i="sample">Montant d’essai</span><strong id="amount">1 000 CDF</strong></div><div class="total"><span data-i="gateway">Passerelle prévue</span><strong>CinetPay</strong></div>
+<p class="payment-note" data-i="currencyNote">Les devises et les opérateurs seront confirmés sur le compte marchand.</p>
+<details class="sandbox"><summary data-i="provider">Test CinetPay connecté (privé)</summary><p id="provider-state" role="status" data-i="checking">Vérification de la configuration…</p><label for="access" data-i="access">Code d’accès interne à l’essai</label><input id="access" type="password" autocomplete="off" placeholder="••••••••"><button class="pay-primary" id="sandbox-start" type="button" disabled data-i="start">Ouvrir le guichet sandbox</button><button class="pay-secondary" id="sandbox-status" type="button" disabled data-i="status">Vérifier le statut de test</button><div role="status" id="sandbox-result" class="result" hidden></div><p class="payment-note" data-i="private">Les clés restent sur le serveur. Le guichet choisit les moyens réellement activés. La vérification ne déclenche aucune livraison.</p></details></section></div>
+<footer class="payment-footer">© Easy Services Global · Dubai · Kinshasa</footer></main></body></html>
