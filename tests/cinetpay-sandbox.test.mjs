@@ -7,7 +7,7 @@ import notify from '../netlify/functions/cinetpay-sandbox-notify.mjs';
 
 const origin='https://preview.example.org';
 const access='test-only-access-0123456789';
-const uuid='12345678-1234-4321-abcd-1234567890ab';
+const uuid='1234567890abcdefabcd';
 const reference='ESG-TEST-'+uuid;
 const envBase={EASY_PAYMENT_SANDBOX_ENABLED:'true',CINETPAY_SANDBOX_KEY_CD:'sk_test_mock',CINETPAY_SANDBOX_PASSWORD_CD:'mock-password',EASY_PAYMENT_TEST_ACCESS:access,EASY_PAYMENT_TEST_ORIGIN:origin};
 const environment=(overrides={})=>name=>({...envBase,...overrides})[name];
@@ -41,17 +41,18 @@ test('live key and non-HTTPS origin are rejected',()=>{
 });
 test('GET reports sandbox availability without transmitting secrets',async()=>{
  const body=await(await makeHandler(environment(),noNetwork)(getReq(),context)).json();
- assert.deepEqual(body,{mode:'sandbox',enabled:true,amounts:{CDF:1000,USD:5}});
+ assert.deepEqual(body,{mode:'sandbox',enabled:true,amounts:{CDF:1000}});
 });
 test('unauthorized requests, external origins, invalid currencies and price tampering fail before networking',async()=>{
  const handler=makeHandler(environment(),noNetwork);
  assert.equal((await handler(post({...start(),accessCode:'wrong'}),context)).status,401);
  assert.equal((await handler(post(start(),{origin:'https://other.example.org'}),context)).status,403);
  assert.equal((await handler(post(start('EUR')),context)).status,400);
+ assert.equal((await handler(post(start('USD')),context)).status,400);
  assert.equal((await handler(post({...start(),amount:1}),context)).status,400);
  assert.equal((await handler(post({action:'status',accessCode:access,reference:'../../admin'}),context)).status,400);
 });
-for(const [currency,amount] of [['CDF',1000],['USD',5]]){
+for(const [currency,amount] of [['CDF',1000]]){
  test('sandbox checkout initializes a fixed '+currency+' test amount',async()=>{
   const {mock,calls}=provider();
   const handler=makeHandler(environment(),mock,()=>uuid);
@@ -63,11 +64,19 @@ for(const [currency,amount] of [['CDF',1000],['USD',5]]){
   const payment=calls[1];assert.equal(payment.headers.authorization,'Bearer mock-bearer');
   assert.equal(payment.body.amount,amount);assert.equal(payment.body.currency,currency);
   assert.equal(payment.body.direct_pay,false);assert.equal(payment.body.merchant_transaction_id,reference);
+  assert.equal(reference.length,29);
   assert.equal(payment.body.client_email,'sandbox@example.com');
   assert.equal(payment.body.success_url,origin+'/boutique/payment/?retour=1');
   assert(!JSON.stringify(body).includes('mock-password'));
  });
 }
+test('invalid or oversized callback URLs disable integration',()=>{
+ assert.equal(configuration(environment({EASY_PAYMENT_TEST_ORIGIN:'https://'+('a'.repeat(80))+'.example.org'}),context),null);
+});
+test('legacy oversized reference is rejected before networking',async()=>{
+ const handler=makeHandler(environment(),noNetwork);
+ assert.equal((await handler(post({action:'status',accessCode:access,reference:'ESG-TEST-12345678-1234-4321-abcd-1234567890ab'}),context)).status,400);
+});
 test('a production checkout URL is not passed to clients',async()=>{
  const {mock}=provider({url:'https://secure.cinetpay.co/payment/opaque'});
  assert.equal((await makeHandler(environment(),mock,()=>uuid)(post(start()),context)).status,502);
@@ -107,8 +116,11 @@ test('local checkout UI distinguishes local simulation and disabled online mode'
  vm.createContext(box);vm.runInContext(fs.readFileSync('boutique/payment/payment.js','utf8'),box);
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(element('sandbox-start').disabled,true);
+ vm.runInContext("enabled=true;allowedCurrencies=['CDF'];sync()",box);
+ assert.equal(element('sandbox-start').disabled,false);
  listeners.get('simulate:click')();assert.match(element('simulation-result').textContent,/Simulation locale uniquement.*Accepté.*CDF.*Aucun débit réel/);
  radios[0].checked=false;radios[1].checked=true;element('scenario').value='failed';
+ vm.runInContext('sync()',box);assert.equal(element('sandbox-start').disabled,true);
  listeners.get('simulate:click')();assert.match(element('simulation-result').textContent,/Refusé.*5 USD/);
  listeners.get('language:click')();assert.equal(dom.documentElement.lang,'en');
  listeners.get('simulate:click')();assert.match(element('simulation-result').textContent,/Local simulation only.*Declined.*5 USD/);

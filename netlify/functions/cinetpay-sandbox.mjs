@@ -1,7 +1,7 @@
-import { timingSafeEqual, randomUUID } from 'node:crypto';
+import { timingSafeEqual, randomBytes } from 'node:crypto';
 
 const API = 'https://api.cinetpay.net';
-const TEST_AMOUNTS = Object.freeze({ CDF: 1000, USD: 5 });
+const TEST_AMOUNTS = Object.freeze({ CDF: 1000 });
 const response = (data, status = 200) => Response.json(data, { status, headers: {
   'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
   'referrer-policy': 'no-referrer'
@@ -18,7 +18,9 @@ export function configuration(env, context) {
     !/^sk_test_[A-Za-z0-9_-]+$/.test(key||'') || !password || !code || code.length<16) return null;
   try {
     const u=new URL(requestedOrigin);
-    if(u.protocol!=='https:' || u.origin!==requestedOrigin || u.username || u.password) return null;
+    if(u.protocol!=='https:' || u.origin!==requestedOrigin || u.username || u.password ||
+      (u.origin+'/.netlify/functions/cinetpay-sandbox-notify').length>120 ||
+      (u.origin+'/boutique/payment/?retour=1').length>120) return null;
     return {key,password,code,origin:u.origin};
   } catch { return null; }
 }
@@ -35,7 +37,7 @@ function validateCheckout(url) {
   if(u.protocol!=='https:' || u.hostname!=='secure.cinetpay.net' || u.port || u.username || u.password) throw new Error('sandbox checkout required');
   return u.href;
 }
-export function makeHandler(env, fetcher=fetch, makeId=randomUUID) {
+export function makeHandler(env, fetcher=fetch, makeId=()=>randomBytes(10).toString('hex')) {
   return async (req,context={})=>{
     const cfg=configuration(env,context);
     if(req.method==='GET') return response({mode:'sandbox',enabled:!!cfg,amounts:TEST_AMOUNTS});
@@ -53,12 +55,13 @@ export function makeHandler(env, fetcher=fetch, makeId=randomUUID) {
     if(!exactSecret(input.accessCode,cfg.code)) return response({error:'NOT_AUTHORIZED'},401);
     if(!['start','status'].includes(input.action)) return response({error:'INVALID_ACTION'},400);
     if(input.action==='start' && (!Object.hasOwn(TEST_AMOUNTS,input.currency)||Object.hasOwn(input,'amount'))) return response({error:'INVALID_TEST_AMOUNT'},400);
-    if(input.action==='status' && !/^ESG-TEST-[a-f0-9-]{36}$/i.test(input.reference||'')) return response({error:'INVALID_TEST_REFERENCE'},400);
+    if(input.action==='status' && !/^ESG-TEST-[a-f0-9]{20}$/i.test(input.reference||'')) return response({error:'INVALID_TEST_REFERENCE'},400);
     try {
       const auth=await request(fetcher,'/v1/oauth/login','POST',{api_key:cfg.key,api_password:cfg.password});
       if(typeof auth.access_token!=='string'||!auth.access_token) throw new Error('auth');
       if(input.action==='start'){
         const reference='ESG-TEST-'+makeId();
+        if(!/^ESG-TEST-[a-f0-9]{20}$/i.test(reference))throw Error('invalid reference');
         const back=cfg.origin+'/boutique/payment/?retour=1';
         const payload={
           currency:input.currency,merchant_transaction_id:reference,amount:TEST_AMOUNTS[input.currency],
