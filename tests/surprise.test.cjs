@@ -1,0 +1,30 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),{JSDOM}=require('jsdom');
+const html=fs.readFileSync('dist/easy-surprise/index.html','utf8');
+const js=fs.readFileSync('dist/easy-surprise/surprise.js','utf8');
+const d=new JSDOM(html,{url:'https://easybusinessos.com/easy-surprise/',runScripts:'outside-only'});
+const w=d.window,doc=w.document,$=id=>doc.getElementById(id);
+w.HTMLElement.prototype.scrollIntoView=function(){};
+let requestCount=0;
+w.fetch=()=>{requestCount++;throw Error('Unexpected external request');};
+w.open=()=>{requestCount++;throw Error('Unexpected popup');};
+w.eval(js);
+function change(id,value,kind='input'){const e=$(id);e.value=value;e.dispatchEvent(new w.Event(kind,{bubbles:true}));}
+function submit(id){$(id).dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));}
+let tests=0;const check=(desc,fn)=>{fn();tests++;console.log('PASS '+desc)};
+check('Ten experiences, four tiers',()=>{assert.equal(doc.querySelectorAll('#catalog article').length,10);assert.equal(doc.querySelectorAll('#tiers article').length,4);});
+check('Six categories plus all',()=>{assert.equal(doc.querySelectorAll('#filters button').length,7);doc.querySelectorAll('#filters button')[2].click();assert.equal(doc.querySelectorAll('#catalog article').length,2);});
+check('Search accent-insensitively',()=>{change('search','mariage');assert.equal(doc.querySelectorAll('#catalog article').length,1);});
+check('Experience card selects correct request',()=>{doc.querySelector('#catalog article button').click();assert.equal($('experience').value,'proposal');assert.match($('summaryExperience').textContent,/mariage/);});
+check('Tier selection',()=>{doc.querySelectorAll('#tiers button')[2].click();assert.equal($('tier').value,'signature');assert.match($('summaryTier').textContent,/Signature/);});
+check('Country selects appropriate contact and currency',()=>{change('country','AE','change');assert.equal($('office').value,'971544975263');assert.equal($('currency').value,'AED');});
+check('Confidential preview; no message before click',()=>{change('city','Dubai');change('budget','250');change('details','<script>test</script>');doc.querySelector('#extras input').click();submit('brief');assert.equal($('reviewPanel').hidden,false);assert.match($('reviewText').textContent,/ES-\d{8}-[A-F0-9]{6}/);assert.match($('reviewText').textContent,/Signature/);assert.match($('reviewText').textContent,/250 AED/);assert.match($('reviewText').textContent,/<script>test<\/script>/);assert.equal($('reviewText').querySelector('script'),null);assert.equal(requestCount,0);});
+check('WhatsApp route and encoded content',()=>{const url=new URL($('send').href);assert.equal(url.hostname,'wa.me');assert.equal(url.pathname,'/971544975263');assert.match(url.searchParams.get('text'),/Dubai/);});
+check('Editing invalidates old preview',()=>{change('city','Kinshasa');assert.equal($('reviewPanel').hidden,true);assert.equal($('send').hasAttribute('href'),false);});
+check('RDC route and currency change',()=>{change('country','CD','change');assert.equal($('office').value,'243818403779');assert.equal($('currency').value,'USD');submit('brief');assert.match($('send').href,/wa.me\/243818403779/);});
+check('Language switch preserves selection and translates',()=>{$('lang').click();assert.equal(doc.documentElement.lang,'en');assert.equal($('experience').value,'proposal');assert.match($('summaryExperience').textContent,/Marriage proposal/);assert.equal($('reviewPanel').hidden,true);change('search','');assert.match(doc.querySelector('#catalog article h3').textContent,/Marriage proposal/);});
+check('Follow-up is a separate user-initiated WhatsApp message',()=>{change('trackRef','ES-20270101-ABC123');submit('trackForm');assert.equal($('trackLink').hidden,false);assert.match(decodeURIComponent($('trackLink').href),/ES-20270101-ABC123/);assert.equal(requestCount,0);});
+check('Invalid date not accepted',()=>{change('date','2000-01-01');submit('brief');assert.equal($('reviewPanel').hidden,true);assert.equal($('date').validity.valid,false);});
+check('Production branch link and no inline script',()=>{assert.match(fs.readFileSync('dist/index.html','utf8'),/href="\/easy-surprise\/"/);assert.match(fs.readFileSync('dist/sitemap.xml','utf8'),/easybusinessos\.com\/easy-surprise\//);assert.equal(doc.querySelectorAll('script:not([src])').length,0);assert.match(fs.readFileSync('dist/fr/marques/easy-surprise/index.html','utf8'),/href="\/easy-surprise\/"/);});
+check('All photo assets packaged',()=>{for(const f of ['birthday','romance','gifts'])assert.ok(fs.existsSync('dist/easy-surprise/assets/'+f+'.svg'));});
+console.log(tests+' Easy Surprise functional/integration checks passed.');d.window.close();

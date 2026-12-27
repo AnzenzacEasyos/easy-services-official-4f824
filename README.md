@@ -41,3 +41,7 @@ mettre à jour ses textes ou son comportement, modifier
 `scripts/easy-travel/catalogue.tsx`, puis exécuter
 `npm ci --prefix scripts/easy-travel` et `npm run build --prefix scripts/easy-travel`.
 Inclure les fichiers régénérés dans le même commit. Les checklists sont indicatives.
+
+## Easy Surprise (lancement prévu début 2027)
+- Page bilingue `/easy-surprise/` : dix concepts, filtres, quatre formules, options, devis configurable, prévisualisation du message et suivi manuel WhatsApp par référence. Les photos sont des concepts illustratifs IA. Aucun prix définitif, paiement, réservation ferme, collecte serveur ou stockage de données personnelles n'est activé. La couverture géographique et la disponibilité sont confirmées au devis.
+- Tests : `node scripts/build-seo.cjs`, `node tests/store.test.cjs` et `node tests/surprise.test.cjs` (installer `jsdom@26.1.0` dans un environnement de test et le rendre disponible via NODE_PATH; aucune dépendance JS supplémentaire au site déployé).
