@@ -1,3 +1,6 @@
 
 .netlify/
 dist/
+node_modules/
+.local-orders/
+.env

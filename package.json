@@ -1,0 +1,1 @@
+{"name":"easy-services-global","version":"1.0.0","private":true,"type":"module","scripts":{"build":"node scripts/build-seo.cjs","test:orders":"node --test tests/easy-orders.test.mjs","dev:orders":"node scripts/easy-orders-local.mjs"},"dependencies":{"@netlify/database":"2.0.6","@netlify/blobs":"11.1.15","web-push":"4.0.0"},"devDependencies":{"@electric-sql/pglite":"0.6.4"}}

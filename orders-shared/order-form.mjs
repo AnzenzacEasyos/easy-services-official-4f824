@@ -1,0 +1,9 @@
+import {api,message,notice,randomToken,esc} from './client.mjs';
+export async function initForm(form,{branch,product,template=null,config}={}){const fields=form.elements;const b=fields.branch;if(b){b.innerHTML=Object.entries(config.branches).map(([key,value])=>'<option value="'+esc(key)+'">'+esc(value)+'</option>').join('');if(branch&&Object.hasOwn(config.branches,branch))b.value=branch}if(product&&fields.product)fields.product.value=product;let requestId=crypto.randomUUID(),trackingToken=randomToken(),existing=null;
+ fields.channel.onchange=()=>{fields.contact.type=fields.channel.value==='email'?'email':'tel';fields.contact.placeholder=fields.channel.value==='email'?'client@example.com':'+243…'};fields.channel.onchange();
+ const send=async fixedTest=>{if(!form.reportValidity())return;const btns=form.querySelectorAll('button');btns.forEach(x=>x.disabled=true);try{let x=existing;if(!x){x=await api('create',{method:'POST',data:{requestId,trackingToken,branch:b?.value||branch,product:fields.product.value,name:fields.name.value,channel:fields.channel.value,contact:fields.contact.value,date:fields.date?.value||null,city:fields.city.value,guests:fields.guests?.value||null,notes:fields.notes.value,template,consent:fields.consent.checked,fixedTest:!!fixedTest}});existing=x;try{localStorage.setItem('eo_last_tracking',trackingToken)}catch{}}
+ if(fields.reference?.files[0]){const fd=new FormData();fd.append('file',fields.reference.files[0]);try{await api('reference-upload',{method:'POST',data:fd,tracking:trackingToken})}catch(e){notice('formNotice','Commande créée ('+x.reference+'). Le fichier n’a pas été enregistré : '+message(e),'error');return}}
+ location.href='/commandes/suivi/#track='+trackingToken;
+ }catch(e){notice('formNotice',message(e),'error')}finally{btns.forEach(x=>x.disabled=false)}};
+ form.onsubmit=e=>{e.preventDefault();send(false)};form.querySelector('[data-fixed]')?.addEventListener('click',()=>send(true));
+}
