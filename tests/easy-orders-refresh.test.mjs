@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createRefreshPolicy} from '../easy-orders/refresh-policy.mjs';
+function harness(){
+ let time=0,visible=true,authenticated=true,calls=0,id=0,timers=new Map();
+ const state=createRefreshPolicy({load:async()=>{calls++},visible:()=>visible,authenticated:()=>authenticated,now:()=>time,schedule:(fn,ms)=>{timers.set(++id,{fn,ms});return id},cancel:x=>timers.delete(x)});
+ return {state,timers,ms:()=>[...timers.values()].map(x=>x.ms),calls:()=>calls,advance:x=>{time+=x},hide:()=>{visible=false},show:()=>{visible=true},logout:()=>{authenticated=false}};
+}
+test('visible dashboard, fallback 60s, hidden dashboard no polling',async()=>{const h=harness();h.state.start();assert.deepEqual(h.ms(),[60000]);await h.state.refresh();assert.equal(h.calls(),1);h.hide();await h.state.visibilityChanged();assert.equal(h.timers.size,0);await h.state.refresh('push');assert.equal(h.calls(),1);h.show();h.advance(60000);await h.state.visibilityChanged();assert.equal(h.calls(),2);assert.deepEqual(h.ms(),[60000]);});
+test('push uses 5-minute backup and triggers refresh',async()=>{const h=harness();h.state.start();h.state.setPush(true);assert.deepEqual(h.ms(),[300000]);await h.state.refresh('push');assert.equal(h.calls(),1);assert.deepEqual(h.ms(),[300000]);h.advance(1000);await h.state.refresh('focus');assert.equal(h.calls(),1);assert.deepEqual(h.ms(),[4000]);h.advance(5000);await h.state.refresh('push');assert.equal(h.calls(),2)});
+test('logout clears recurring refresh; manual request can be repeated',async()=>{const h=harness();await h.state.refresh();await h.state.refresh();assert.equal(h.calls(),2);h.logout();await h.state.visibilityChanged();assert.equal(h.timers.size,0);await h.state.refresh();assert.equal(h.calls(),2)});
+test('concurrent refreshes are coalesced',async()=>{const h=harness();await Promise.all([h.state.refresh(),h.state.refresh('focus'),h.state.refresh('push')]);assert.equal(h.calls(),1);h.state.stop();assert.equal(h.timers.size,0)});
