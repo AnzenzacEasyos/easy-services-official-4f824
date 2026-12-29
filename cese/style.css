@@ -7,3 +7,5 @@
 .hero h1{font-size:clamp(46px,5.3vw,82px);line-height:1.04;letter-spacing:-.035em;max-width:1200px}@media(max-width:850px){.hero h1{font-size:clamp(38px,6.3vw,53px)}}@media(max-width:540px){.hero h1{font-size:clamp(29px,8.5vw,42px);line-height:1.1;letter-spacing:-.035em}}
 
 .archive-action{margin:0 0 25px}
+
+.lucide-icon{vertical-align:middle;flex-shrink:0}.nav-gallery{display:inline-flex;gap:5px;align-items:center}.nav-gallery .lucide-icon,.visit-btn .lucide-icon,.glass .lucide-icon{width:16px;height:16px}.controls button{display:grid;place-items:center}.controls .lucide-icon{width:22px;height:22px}.scroll-mark .lucide-icon{width:20px;height:20px}
