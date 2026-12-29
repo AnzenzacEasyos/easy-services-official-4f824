@@ -5,3 +5,5 @@
 .eyebrow,.small-label,.pastor span{color:#d0ad76}.dot{background:#d0ad76;box-shadow:0 0 0 5px #d0ad7620}.hero h1 em{color:#e9edf6}.slide-dots .active{background:#dbbb87}.badge{color:#e1c69c;border-color:#d0ad7635;background:#d0ad7615}.visit .eyebrow,.visit .mini{color:#6d5430}.card-art.reading{background:radial-gradient(ellipse at 65% 40%,#b7a88b,#696050 55%,#32313a)}
 
 .hero h1{font-size:clamp(46px,5.3vw,82px);line-height:1.04;letter-spacing:-.035em;max-width:1200px}@media(max-width:850px){.hero h1{font-size:clamp(38px,6.3vw,53px)}}@media(max-width:540px){.hero h1{font-size:clamp(29px,8.5vw,42px);line-height:1.1;letter-spacing:-.035em}}
+
+.archive-action{margin:0 0 25px}
