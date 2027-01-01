@@ -10,8 +10,8 @@ function solutionPricing(r,frMode){
  const price=(label,value)=>{const v=solutionText('div');v.append(solutionText('span','price-label',label),solutionText('strong','',solutionMoney(value,frMode)));return v};
  pair.append(price(frMode?'Lancement · à partir de':'Launch · from',launch),price(frMode?'International indicatif · à partir de':'Indicative international · from',standard));box.append(pair);
  box.append(solutionText('h4','',frMode?'Échéancier de paiement — tarif de lancement':'Payment schedule — launch price'));
- const payments=solutionText('div','solution-installments'),labels=frMode?['À la commande','Validation intermédiaire','À la livraison finale']:['At order','Intermediate approval','On final delivery'];
- [50,30,20].forEach((pct,i)=>{const p=solutionText('div','solution-installment');p.append(solutionText('b','',pct+' %'),solutionText('strong','',solutionMoney(launch*pct/100,frMode)),solutionText('span','',labels[i]));payments.append(p)});box.append(payments);
+ const payments=solutionText('div','solution-installments'),labels=frMode?['Avant de commencer','Après validation finale']:['Before work starts','After final approval'];
+ [70,30].forEach((pct,i)=>{const p=solutionText('div','solution-installment');p.append(solutionText('b','',pct+' %'),solutionText('strong','',solutionMoney(launch*pct/100,frMode)),solutionText('span','',labels[i]));payments.append(p)});box.append(payments);
  box.append(solutionText('p','solution-price-note',frMode?'Prix de départ pour un périmètre de base. Le devis final dépend des fonctionnalités, intégrations et exigences de sécurité. Frais de domaine, hébergement, base de données, maintenance et publication éventuels facturés séparément. Les mêmes proportions de paiement s’appliquent au devis final.':'Starting prices for a basic scope. Final quotes depend on features, integrations and security requirements. Domain, hosting, database, maintenance and publishing fees, where applicable, are billed separately. The same payment proportions apply to the final quote.'));return box
 }
 
